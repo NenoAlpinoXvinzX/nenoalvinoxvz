@@ -1,0 +1,23 @@
+name: Build ToyStory3 APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak ZIP bila ada
+        run: if [ -f ToyStory3.zip ]; then unzip -o ToyStory3.zip; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Buat Gradle wrapper
+        run: gradle wrapper --gradle-version 8.9
+      - run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToyStory3-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
